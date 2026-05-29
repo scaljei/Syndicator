@@ -6,7 +6,9 @@ local function AddItemCheck()
 end
 
 local function AddToItemTooltip(tooltip, summaries, itemLink)
-  addonTable.Tooltips.AddItemLines(tooltip, summaries, itemLink)
+  if addonTable.Tooltips.AddItemLines then
+    addonTable.Tooltips.AddItemLines(tooltip, summaries, itemLink)
+  end
 end
 
 local function AddCurrencyCheck()
@@ -14,7 +16,9 @@ local function AddCurrencyCheck()
 end
 
 local function AddToCurrencyTooltip(tooltip, currencyID)
-  addonTable.Tooltips.AddCurrencyLines(tooltip, currencyID)
+  if addonTable.Tooltips.AddCurrencyLines then
+    addonTable.Tooltips.AddCurrencyLines(tooltip, currencyID)
+  end
 end
 
 local function InitializeSavedVariables()

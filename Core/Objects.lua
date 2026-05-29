@@ -6,6 +6,7 @@ addonTable.Options = {}
 addonTable.Search = {}
 addonTable.Utilities = {}
 addonTable.Tracking = {}
+addonTable.Tooltips = {}
 
 Syndicator = {
   Search = {},
