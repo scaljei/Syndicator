@@ -3,6 +3,17 @@ local addonTable = select(2, ...)
 
 SyndicatorBagCacheMixin = {}
 
+-- TWW 11.1.5 compatibility: C_Bank.FetchBankLockedReason added in TWW 11.2.x
+local function IsWarbandBankAccessible()
+  if C_Bank.FetchBankLockedReason then
+    return C_Bank.FetchBankLockedReason(Enum.BankType.Account) == nil
+  elseif C_PlayerInfo.HasAccountInventoryLock then
+    return not C_PlayerInfo.HasAccountInventoryLock()
+  end
+  return true
+end
+
+
 local craftingItemUpdateDelay = 2
 local bankBags = {}
 local bagBags = {}
@@ -96,7 +107,7 @@ function SyndicatorBagCacheMixin:OnEvent(eventName, ...)
       self.pending.bags[bagID] = true
     elseif bankBags[bagID] and self.bankOpen then
       self.pending.bank[bagID] = true
-    elseif warbandBags[bagID] and self.bankOpen and C_Bank.FetchBankLockedReason(Enum.BankType.Account) == nil then
+    elseif warbandBags[bagID] and self.bankOpen and IsWarbandBankAccessible() then
       self.pending.warband[bagID] = true
     end
     self:QueueCaching()
@@ -149,7 +160,7 @@ function SyndicatorBagCacheMixin:OnEvent(eventName, ...)
     end
 
   elseif eventName == "PLAYER_ACCOUNT_BANK_TAB_SLOTS_CHANGED" then
-    if (self.bankOpen or time() - self.craftingTime < craftingItemUpdateDelay) and C_Bank.FetchBankLockedReason(Enum.BankType.Account) == nil then
+    if (self.bankOpen or time() - self.craftingTime < craftingItemUpdateDelay) and IsWarbandBankAccessible() then
       local tab = ...
       if tab then
         self.pending.warband[addonTable.Constants.AllWarbandIndexes[tab]] = true
@@ -162,7 +173,7 @@ function SyndicatorBagCacheMixin:OnEvent(eventName, ...)
     for bagID in pairs(bankBags) do
       self.pending.bank[bagID] = true
     end
-    if next(warbandBags) and C_Bank.FetchBankLockedReason(Enum.BankType.Account) == nil then
+    if next(warbandBags) and IsWarbandBankAccessible() then
       for bagID in pairs(warbandBags) do
         self.pending.warband[bagID] = true
       end
@@ -252,7 +263,7 @@ function SyndicatorBagCacheMixin:ScanBankTabs()
     self.pending.containerBags.bank = true
   end
 
-  if C_Bank.FetchBankLockedReason(Enum.BankType.Account) ~= nil then
+  if not IsWarbandBankAccessible() then
     return
   end
 
