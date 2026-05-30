@@ -3,7 +3,9 @@ local function AddItemCheck()
 end
 
 local function AddToItemTooltip(tooltip, summaries, itemLink)
-  Syndicator.Tooltips.AddItemLines(tooltip, summaries, itemLink)
+  if Syndicator.Tooltips.AddItemLines then
+    Syndicator.Tooltips.AddItemLines(tooltip, summaries, itemLink)
+  end
 end
 
 local function AddCurrencyCheck()
@@ -11,7 +13,9 @@ local function AddCurrencyCheck()
 end
 
 local function AddToCurrencyTooltip(tooltip, currencyID)
-  Syndicator.Tooltips.AddCurrencyLines(tooltip, currencyID)
+  if Syndicator.Tooltips.AddCurrencyLines then
+    Syndicator.Tooltips.AddCurrencyLines(tooltip, currencyID)
+  end
 end
 
 local function InitializeSavedVariables()
